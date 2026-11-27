@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>Calculadora de Tamanho de Amostra</title>
+  <link rel="stylesheet" href="https://pyscript.net/releases/2024.11.1/core.css">
+  <script type="module" src="https://pyscript.net/releases/2024.11.1/core.js"></script>
+</head>
+<body>
+  <h1>Tamanho de amostra (proporção)</h1>
+  <label>Nível de confiança:
+    <select id="conf"><option>0.90</option><option selected>0.95</option><option>0.99</option></select>
+  </label><br>
+  <label>Margem de erro (ex: 0.05): <input id="erro" value="0.05"></label><br>
+  <label>Proporção esperada (p): <input id="p" value="0.5"></label><br>
+  <label>População (deixe vazio se for infinita): <input id="N"></label><br>
+  <button py-click="calcular">Calcular</button>
+  <h2 id="resultado"></h2>
+
+  <script type="py">
+from pyscript import document
+from statistics import NormalDist
+import math
+
+def calcular(event):
+    conf = float(document.querySelector("#conf").value)
+    e = float(document.querySelector("#erro").value)
+    p = float(document.querySelector("#p").value)
+    N = document.querySelector("#N").value
+    z = NormalDist().inv_cdf(1 - (1 - conf) / 2)
+    n0 = z**2 * p * (1 - p) / e**2
+    if N:
+        N = int(N)
+        n0 = n0 / (1 + (n0 - 1) / N)   # correção para população finita
+    document.querySelector("#resultado").innerText = f"n = {math.ceil(n0)} participantes"
+  </script>
+</body>
+</html>
